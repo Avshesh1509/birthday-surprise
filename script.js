@@ -1,6 +1,6 @@
-// ======================================
+// ==========================================
 // LOADER
-// ======================================
+// ==========================================
 
 window.addEventListener("load", () => {
 
@@ -9,172 +9,210 @@ window.addEventListener("load", () => {
     setTimeout(() => {
 
         loader.style.opacity = "0";
+
         loader.style.visibility = "hidden";
 
     }, 3000);
 
 });
 
-// ======================================
-// MUSIC
-// ======================================
-
-const music = document.getElementById("bgMusic");
-const musicBtn = document.getElementById("musicBtn");
-
-let isPlaying = false;
-
-musicBtn.addEventListener("click", () => {
-
-    if (!isPlaying) {
-
-        music.play();
-        musicBtn.innerHTML = "🔊";
-        isPlaying = true;
-
-    } else {
-
-        music.pause();
-        musicBtn.innerHTML = "🎵";
-        isPlaying = false;
-
-    }
-
-});
-
-// ======================================
-// AUTO SLIDER
-// ======================================
-
-const slides = document.querySelectorAll(".slide");
-
-const nextBtn = document.querySelector(".next");
-const prevBtn = document.querySelector(".prev");
-
-let current = 0;
-
-function showSlide(index) {
-
-    slides.forEach(slide => {
-
-        slide.classList.remove("active");
-
-    });
-
-    slides[index].classList.add("active");
-
-}
-
-function nextSlide() {
-
-    current++;
-
-    if (current >= slides.length) {
-
-        current = 0;
-
-    }
-
-    showSlide(current);
-
-}
-
-function prevSlide() {
-
-    current--;
-
-    if (current < 0) {
-
-        current = slides.length - 1;
-
-    }
-
-    showSlide(current);
-
-}
-
-if (nextBtn) {
-
-    nextBtn.addEventListener("click", nextSlide);
-
-}
-
-if (prevBtn) {
-
-    prevBtn.addEventListener("click", prevSlide);
-
-}
-
-setInterval(nextSlide, 4000);
-
-// ======================================
+// ==========================================
 // SMOOTH SCROLL
-// ======================================
+// ==========================================
 
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+const startBtn = document.getElementById("startBtn");
 
-    anchor.addEventListener("click", function(e){
+if (startBtn) {
 
-        e.preventDefault();
+    startBtn.addEventListener("click", () => {
 
-        document.querySelector(this.getAttribute("href")).scrollIntoView({
+        document.getElementById("story").scrollIntoView({
 
-            behavior:"smooth"
+            behavior: "smooth"
 
         });
 
     });
 
-});
+}
 
-// ======================================
-// SCROLL REVEAL
-// ======================================
+// ==========================================
+// MUSIC
+// ==========================================
 
-const revealElements = document.querySelectorAll(
+const music = document.getElementById("bgMusic");
 
-".timeline-card,.gallery-card,.quote-card,.open-card,.reason-card,.letter-box,.wish-container,.apology-box"
+let isPlaying = false;
+
+document.body.addEventListener("click", () => {
+
+    if (!isPlaying && music) {
+
+        music.play();
+
+        music.volume = 0.35;
+
+        isPlaying = true;
+
+    }
+
+}, { once: true });
+
+// ==========================================
+// TYPING EFFECT
+// ==========================================
+
+const heroTitle = document.querySelector(".hero-content h1");
+
+if (heroTitle) {
+
+    const originalText = heroTitle.textContent;
+
+    heroTitle.textContent = "";
+
+    let index = 0;
+
+    function typeWriter() {
+
+        if (index < originalText.length) {
+
+            heroTitle.textContent += originalText.charAt(index);
+
+            index++;
+
+            setTimeout(typeWriter, 120);
+
+        }
+
+    }
+
+    setTimeout(typeWriter, 3300);
+
+}
+
+// ==========================================
+// FADE UP ANIMATION
+// ==========================================
+
+const fadeElements = document.querySelectorAll(
+
+    ".timeline-card,.memory-card,.gallery-img,.letter-box,.birthday-card,.apology-box"
 
 );
 
-function reveal(){
+const observer = new IntersectionObserver((entries) => {
 
-    const trigger = window.innerHeight * 0.85;
+    entries.forEach(entry => {
 
-    revealElements.forEach(el=>{
+        if (entry.isIntersecting) {
 
-        const top = el.getBoundingClientRect().top;
-
-        if(top < trigger){
-
-            el.classList.add("show");
+            entry.target.classList.add("show");
 
         }
 
     });
 
+}, {
+
+    threshold: 0.2
+
+});
+
+fadeElements.forEach(element => {
+
+    element.classList.add("fade-up");
+
+    observer.observe(element);
+
+});
+
+// ==========================================
+// NAVBAR BACKGROUND
+// ==========================================
+
+window.addEventListener("scroll", () => {
+
+    const nav = document.querySelector("nav");
+
+    if (window.scrollY > 100) {
+
+        nav.style.background = "rgba(0,0,0,.65)";
+
+        nav.style.backdropFilter = "blur(20px)";
+
+    } else {
+
+        nav.style.background = "rgba(255,255,255,.05)";
+
+    }
+
+});
+
+// ==========================================
+// PARALLAX HERO
+// ==========================================
+
+window.addEventListener("scroll", () => {
+
+    const hero = document.querySelector(".hero");
+
+    if (hero) {
+
+        hero.style.backgroundPositionY =
+            window.scrollY * 0.35 + "px";
+
+    }
+
+});
+// ==========================================
+// LOVE COUNTER
+// ==========================================
+
+// 👇 Yahan apni relationship ya first meeting ki date daal dena
+const loveDate = new Date("2023-06-09T00:00:00");
+
+function updateLoveCounter() {
+
+    const now = new Date();
+
+    const diff = now - loveDate;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("days").textContent = days;
+    document.getElementById("hours").textContent = hours;
+    document.getElementById("minutes").textContent = minutes;
+    document.getElementById("seconds").textContent = seconds;
+
 }
 
-window.addEventListener("scroll", reveal);
+updateLoveCounter();
 
-reveal();
-// ======================================
-// FLOATING HEARTS GENERATOR
-// ======================================
+setInterval(updateLoveCounter,1000);
 
-function createHeart() {
+// ==========================================
+// FLOATING HEARTS
+// ==========================================
 
-    const heart = document.createElement("div");
+function createHeart(){
 
-    heart.innerHTML = ["❤️","💕","💖","💗","💘"][Math.floor(Math.random()*5)];
+    const heart=document.createElement("div");
 
-    heart.className = "floating-heart";
+    heart.className="floating-heart";
 
-    heart.style.left = Math.random()*100 + "vw";
+    heart.innerHTML="❤️";
 
-    heart.style.fontSize = (20 + Math.random()*25) + "px";
+    heart.style.left=Math.random()*100+"vw";
 
-    heart.style.animationDuration = (4 + Math.random()*5) + "s";
+    heart.style.fontSize=(18+Math.random()*25)+"px";
+
+    heart.style.animationDuration=(5+Math.random()*5)+"s";
 
     document.body.appendChild(heart);
 
@@ -188,176 +226,164 @@ function createHeart() {
 
 setInterval(createHeart,700);
 
-// ======================================
-// MOUSE GLOW EFFECT
-// ======================================
+// ==========================================
+// ROSE PETALS
+// ==========================================
 
-const glow = document.createElement("div");
+function createPetal(){
 
-glow.className = "cursor-glow";
+    const petal=document.createElement("div");
 
-document.body.appendChild(glow);
+    petal.innerHTML="🌸";
 
-window.addEventListener("mousemove",(e)=>{
+    petal.className="floating-heart";
 
-    glow.style.left = e.clientX + "px";
+    petal.style.left=Math.random()*100+"vw";
 
-    glow.style.top = e.clientY + "px";
+    petal.style.fontSize=(18+Math.random()*20)+"px";
+
+    petal.style.animationDuration=(6+Math.random()*5)+"s";
+
+    document.body.appendChild(petal);
+
+    setTimeout(()=>{
+
+        petal.remove();
+
+    },10000);
+
+}
+
+setInterval(createPetal,1800);
+
+// ==========================================
+// RANDOM SPARKLES
+// ==========================================
+
+function sparkle(){
+
+    const star=document.createElement("div");
+
+    star.className="star";
+
+    star.style.left=Math.random()*window.innerWidth+"px";
+
+    star.style.top=Math.random()*window.innerHeight+"px";
+
+    document.body.appendChild(star);
+
+    setTimeout(()=>{
+
+        star.remove();
+
+    },3000);
+
+}
+
+setInterval(sparkle,500);
+
+// ==========================================
+// HERO BUTTON EFFECT
+// ==========================================
+
+if(startBtn){
+
+startBtn.addEventListener("mouseenter",()=>{
+
+startBtn.style.transform="scale(1.08)";
 
 });
 
-// ======================================
-// OPEN WHEN CARDS
-// ======================================
+startBtn.addEventListener("mouseleave",()=>{
 
-const openCards=document.querySelectorAll(".open-card");
-
-const messages=[
-
-"😊 I'm so happy that you're smiling. Keep shining, beautiful ❤️",
-
-"😢 If you're sad, remember you'll never face anything alone. ❤️",
-
-"🥺 If you miss me, just remember every memory we've shared.",
-
-"🎂 Happy Birthday to the most wonderful person in my life ❤️",
-
-"🌸 No matter what day it is, you'll always have a special place in my heart.",
-
-"🌙 Sleep peacefully... tomorrow will bring more beautiful memories."
-
-];
-
-openCards.forEach((card,index)=>{
-
-card.addEventListener("click",()=>{
-
-alert(messages[index]);
+startBtn.style.transform="scale(1)";
 
 });
 
-});
+}
 
-// ======================================
-// FINAL SURPRISE BUTTON
-// ======================================
+// ==========================================
+// SURPRISE BUTTON GLOW
+// ==========================================
 
 const surpriseBtn=document.getElementById("surpriseBtn");
 
 if(surpriseBtn){
 
-surpriseBtn.addEventListener("click",()=>{
+setInterval(()=>{
 
-startConfetti();
+surpriseBtn.animate([
 
-startFireworks();
+{
 
-alert("❤️ Happy Birthday Ridhima ❤️\n\nI hope this little surprise made you smile.\n\n— Avshesh");
+boxShadow:"0 0 10px #ff2d75"
 
-});
+},
+
+{
+
+boxShadow:"0 0 45px #ff2d75"
+
+},
+
+{
+
+boxShadow:"0 0 10px #ff2d75"
 
 }
 
-// ======================================
-// SIMPLE CONFETTI
-// ======================================
+],{
 
-function startConfetti(){
+duration:1500
 
-for(let i=0;i<120;i++){
+});
 
-const conf=document.createElement("div");
+},1700);
 
-conf.className="confetti";
+}
 
-conf.style.left=Math.random()*100+"vw";
+// ==========================================
+// RANDOM LOVE QUOTES
+// ==========================================
 
-conf.style.animationDelay=(Math.random()*2)+"s";
+const quotes=[
 
-conf.style.background=
+"You are my favorite person ❤️",
 
-["#ff2d75","#ff8dbb","#ffd6ea","#ffffff","#ffc107"]
+"Every moment with you is beautiful 🌸",
 
-[Math.floor(Math.random()*5)];
+"You complete my world 💖",
 
-document.body.appendChild(conf);
+"Forever isn't enough with you ❤️",
 
-setTimeout(()=>{
+"You are my happy place ✨"
 
-conf.remove();
+];
+
+let quoteIndex=0;
+
+setInterval(()=>{
+
+const heroText=document.querySelector(".hero-content p");
+
+if(heroText){
+
+heroText.textContent=quotes[quoteIndex];
+
+quoteIndex++;
+
+if(quoteIndex>=quotes.length){
+
+quoteIndex=0;
+
+}
+
+}
 
 },6000);
-
-}
-
-}
-
-// ======================================
-// ROSE PETALS
-// ======================================
-
-function createPetal(){
-
-const petal=document.createElement("div");
-
-petal.innerHTML="🌸";
-
-petal.className="petal";
-
-petal.style.left=Math.random()*100+"vw";
-
-petal.style.fontSize=(20+Math.random()*15)+"px";
-
-petal.style.animationDuration=(5+Math.random()*5)+"s";
-
-document.body.appendChild(petal);
-
-setTimeout(()=>{
-
-petal.remove();
-
-},10000);
-
-}
-
-setInterval(createPetal,1500);
-
-// ======================================
-// TEXT FADE EFFECT
-// ======================================
-
-const headings=document.querySelectorAll("h1,h2,h3");
-
-const observer=new IntersectionObserver(entries=>{
-
-entries.forEach(entry=>{
-
-if(entry.isIntersecting){
-
-entry.target.style.opacity="1";
-
-entry.target.style.transform="translateY(0)";
-
-}
-
-});
-
-});
-
-headings.forEach(item=>{
-
-item.style.opacity="0";
-
-item.style.transform="translateY(40px)";
-
-item.style.transition=".8s";
-
-observer.observe(item);
-
-});
-// ======================================
-// FIREWORKS CANVAS
-// ======================================
+// ==========================================
+// FIREWORKS ENGINE
+// ==========================================
 
 const canvas = document.getElementById("fireworks");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -386,10 +412,11 @@ if (canvas && ctx) {
 
             this.color = color;
 
-            this.speedX = (Math.random() - 0.5) * 8;
-            this.speedY = (Math.random() - 0.5) * 8;
+            this.speedX = (Math.random() - 0.5) * 10;
+            this.speedY = (Math.random() - 0.5) * 10;
 
             this.life = 100;
+
         }
 
         update() {
@@ -400,6 +427,7 @@ if (canvas && ctx) {
             this.speedY += 0.05;
 
             this.life--;
+
         }
 
         draw() {
@@ -419,14 +447,16 @@ if (canvas && ctx) {
     function explode(x, y) {
 
         const colors = [
+
             "#ff2d75",
-            "#ff5da2",
+            "#ff77af",
             "#ffffff",
             "#ffd6ea",
             "#ffc107"
+
         ];
 
-        for (let i = 0; i < 80; i++) {
+        for (let i = 0; i < 90; i++) {
 
             particles.push(
 
@@ -471,7 +501,7 @@ if (canvas && ctx) {
 
     function startFireworks() {
 
-        let count = 0;
+        let total = 0;
 
         const interval = setInterval(() => {
 
@@ -479,19 +509,19 @@ if (canvas && ctx) {
 
                 Math.random() * canvas.width,
 
-                Math.random() * canvas.height / 2
+                Math.random() * canvas.height * 0.5
 
             );
 
-            count++;
+            total++;
 
-            if (count > 12) {
+            if (total >= 15) {
 
                 clearInterval(interval);
 
             }
 
-        }, 400);
+        }, 350);
 
     }
 
@@ -499,40 +529,45 @@ if (canvas && ctx) {
 
 }
 
-// ======================================
+// ==========================================
 // GALLERY LIGHTBOX
-// ======================================
+// ==========================================
 
-const galleryImages = document.querySelectorAll(".gallery-card img");
+const galleryImages = document.querySelectorAll(".gallery-img");
 
-galleryImages.forEach(img => {
+galleryImages.forEach(image => {
 
-    img.addEventListener("click", () => {
+    image.addEventListener("click", () => {
 
         const overlay = document.createElement("div");
 
         overlay.style.position = "fixed";
-        overlay.style.top = 0;
-        overlay.style.left = 0;
+        overlay.style.left = "0";
+        overlay.style.top = "0";
         overlay.style.width = "100%";
         overlay.style.height = "100%";
-        overlay.style.background = "rgba(0,0,0,.92)";
+        overlay.style.background = "rgba(0,0,0,.95)";
         overlay.style.display = "flex";
         overlay.style.alignItems = "center";
         overlay.style.justifyContent = "center";
         overlay.style.zIndex = "999999";
 
-        const image = document.createElement("img");
+        const img = document.createElement("img");
 
-        image.src = img.src;
+        img.src = image.src;
 
-        image.style.maxWidth = "90%";
-        image.style.maxHeight = "90%";
-        image.style.borderRadius = "20px";
+        img.style.maxWidth = "90%";
+        img.style.maxHeight = "90%";
+        img.style.borderRadius = "20px";
+        img.style.boxShadow = "0 0 50px rgba(255,45,117,.5)";
 
-        overlay.appendChild(image);
+        overlay.appendChild(img);
 
-        overlay.onclick = () => overlay.remove();
+        overlay.onclick = () => {
+
+            overlay.remove();
+
+        };
 
         document.body.appendChild(overlay);
 
@@ -540,13 +575,13 @@ galleryImages.forEach(img => {
 
 });
 
-// ======================================
+// ==========================================
 // HEART BURST
-// ======================================
+// ==========================================
 
 function heartBurst() {
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 60; i++) {
 
         const heart = document.createElement("div");
 
@@ -555,9 +590,12 @@ function heartBurst() {
         heart.className = "burst-heart";
 
         heart.style.left = Math.random() * window.innerWidth + "px";
+
         heart.style.top = Math.random() * window.innerHeight + "px";
 
-        heart.style.fontSize = (20 + Math.random() * 20) + "px";
+        heart.style.fontSize = (18 + Math.random() * 25) + "px";
+
+        heart.style.animationDuration = (2 + Math.random() * 2) + "s";
 
         document.body.appendChild(heart);
 
@@ -571,9 +609,40 @@ function heartBurst() {
 
 }
 
-// ======================================
-// SURPRISE BUTTON EXTRA
-// ======================================
+// ==========================================
+// CONFETTI
+// ==========================================
+
+function startConfetti() {
+
+    for (let i = 0; i < 180; i++) {
+
+        const confetti = document.createElement("div");
+
+        confetti.className = "confetti";
+
+        confetti.style.left = Math.random() * 100 + "vw";
+
+        confetti.style.background = `hsl(${Math.random()*360},100%,70%)`;
+
+        confetti.style.animationDuration =
+            (3 + Math.random() * 3) + "s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => {
+
+            confetti.remove();
+
+        }, 6000);
+
+    }
+
+}
+
+// ==========================================
+// SURPRISE BUTTON
+// ==========================================
 
 if (surpriseBtn) {
 
@@ -581,44 +650,33 @@ if (surpriseBtn) {
 
         heartBurst();
 
-    });
+        startConfetti();
 
-}
+        if (typeof startFireworks === "function") {
 
-// ======================================
-// TYPING EFFECT
-// ======================================
-
-const heroTitle = document.querySelector(".hero-content h1");
-
-if (heroTitle) {
-
-    const originalText = heroTitle.textContent;
-
-    heroTitle.textContent = "";
-
-    let i = 0;
-
-    function typeText() {
-
-        if (i < originalText.length) {
-
-            heroTitle.textContent += originalText.charAt(i);
-
-            i++;
-
-            setTimeout(typeText, 90);
+            startFireworks();
 
         }
 
-    }
+        setTimeout(() => {
 
-    setTimeout(typeText, 3300);
+            alert(
+`🎂 Happy Birthday Ridhima ❤️
+
+May your smile always stay the same.
+
+Forever Yours,
+Avshesh ❤️`
+            );
+
+        }, 2500);
+
+    });
 
 }
-// ======================================
+// ==========================================
 // TWINKLING STARS
-// ======================================
+// ==========================================
 
 function createStar() {
 
@@ -629,7 +687,8 @@ function createStar() {
     star.style.left = Math.random() * window.innerWidth + "px";
     star.style.top = Math.random() * window.innerHeight + "px";
 
-    star.style.animationDuration = (2 + Math.random() * 3) + "s";
+    star.style.animationDuration =
+        (2 + Math.random() * 3) + "s";
 
     document.body.appendChild(star);
 
@@ -643,9 +702,9 @@ function createStar() {
 
 setInterval(createStar, 400);
 
-// ======================================
-// CURSOR TRAIL
-// ======================================
+// ==========================================
+// CURSOR GLOW
+// ==========================================
 
 window.addEventListener("mousemove", (e) => {
 
@@ -666,52 +725,15 @@ window.addEventListener("mousemove", (e) => {
 
 });
 
-// ======================================
-// NAVBAR ACTIVE LINK
-// ======================================
-
-const sections = document.querySelectorAll("section");
-const navLinks = document.querySelectorAll("nav ul li a");
-
-window.addEventListener("scroll", () => {
-
-    let currentSection = "";
-
-    sections.forEach(section => {
-
-        const top = section.offsetTop - 150;
-
-        if (scrollY >= top) {
-
-            currentSection = section.getAttribute("id");
-
-        }
-
-    });
-
-    navLinks.forEach(link => {
-
-        link.classList.remove("active");
-
-        if (link.getAttribute("href") === "#" + currentSection) {
-
-            link.classList.add("active");
-
-        }
-
-    });
-
-});
-
-// ======================================
+// ==========================================
 // SCROLL PROGRESS BAR
-// ======================================
+// ==========================================
 
-const progress = document.createElement("div");
+const progressBar = document.createElement("div");
 
-progress.id = "progressBar";
+progressBar.id = "progressBar";
 
-document.body.appendChild(progress);
+document.body.appendChild(progressBar);
 
 window.addEventListener("scroll", () => {
 
@@ -719,66 +741,22 @@ window.addEventListener("scroll", () => {
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
 
-    const progressHeight =
-        (window.pageYOffset / totalHeight) * 100;
+    const progress =
+        (window.scrollY / totalHeight) * 100;
 
-    progress.style.width = progressHeight + "%";
+    progressBar.style.width = progress + "%";
 
 });
 
-// ======================================
-// MUSIC VOLUME FADE
-// ======================================
-
-if (music) {
-
-    music.volume = 0.3;
-
-    function fadeIn() {
-
-        let volume = 0;
-
-        music.volume = volume;
-
-        const interval = setInterval(() => {
-
-            volume += 0.05;
-
-            if (volume >= 0.3) {
-
-                volume = 0.3;
-
-                clearInterval(interval);
-
-            }
-
-            music.volume = volume;
-
-        }, 150);
-
-    }
-
-    musicBtn.addEventListener("click", () => {
-
-        if (isPlaying) {
-
-            fadeIn();
-
-        }
-
-    });
-
-}
-
-// ======================================
+// ==========================================
 // SCROLL TO TOP BUTTON
-// ======================================
+// ==========================================
 
 const topBtn = document.createElement("button");
 
-topBtn.innerHTML = "⬆";
-
 topBtn.id = "topBtn";
+
+topBtn.innerHTML = "⬆";
 
 document.body.appendChild(topBtn);
 
@@ -810,78 +788,175 @@ topBtn.addEventListener("click", () => {
 
 });
 
-// ======================================
-// RANDOM LOVE QUOTES
-// ======================================
+// ==========================================
+// ACTIVE NAVBAR LINK
+// ==========================================
 
-const quotes = [
+const sections = document.querySelectorAll("section");
 
-    "You are my favorite hello and my hardest goodbye ❤️",
+const navLinks = document.querySelectorAll("nav a");
 
-    "Every heartbeat reminds me of you ❤️",
+window.addEventListener("scroll", () => {
 
-    "You're the best chapter of my life 📖",
+    let current = "";
 
-    "Forever isn't enough with you 💖",
+    sections.forEach(section => {
 
-    "My happiest place is wherever you are 🌸"
+        const top = section.offsetTop - 150;
 
-];
+        if (window.scrollY >= top) {
+
+            current = section.id;
+
+        }
+
+    });
+
+    navLinks.forEach(link => {
+
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === "#" + current) {
+
+            link.classList.add("active");
+
+        }
+
+    });
+
+});
+
+// ==========================================
+// RANDOM BACKGROUND GLOW
+// ==========================================
 
 setInterval(() => {
 
-    const quoteCards = document.querySelectorAll(".quote-card h2");
+    document.body.style.background =
 
-    if (quoteCards.length > 0) {
+`radial-gradient(circle at ${
+Math.random()*100
+}% ${
+Math.random()*100
+}%,
 
-        const random = Math.floor(Math.random() * quotes.length);
+rgba(255,45,117,.15),
 
-        quoteCards[0].textContent = quotes[random];
+#08060d 45%)`;
 
-    }
+}, 9000);
 
-}, 6000);
-
-// ======================================
-// PARALLAX HERO
-// ======================================
+// ==========================================
+// HERO PARALLAX
+// ==========================================
 
 window.addEventListener("scroll", () => {
 
     const hero = document.querySelector(".hero");
 
-    if (hero) {
+    if(hero){
 
-        hero.style.backgroundPositionY = window.scrollY * 0.4 + "px";
+        hero.style.transform =
+        `translateY(${window.scrollY*0.15}px)`;
 
     }
 
 });
-// ======================================
-// GRAND FINALE
-// ======================================
 
-function grandFinale() {
+// ==========================================
+// RANDOM LOVE QUOTES
+// ==========================================
 
-    heartRain();
+const loveQuotes=[
+
+"Every heartbeat reminds me of you ❤️",
+
+"My favorite place is beside you ❤️",
+
+"You are my biggest blessing 🌸",
+
+"I'll always choose you 💖",
+
+"You make my world beautiful ✨"
+
+];
+
+setInterval(()=>{
+
+const p=document.querySelector(".hero-content p");
+
+if(p){
+
+p.textContent=
+
+loveQuotes[
+
+Math.floor(Math.random()*loveQuotes.length)
+
+];
+
+}
+
+},8000);
+
+// ==========================================
+// PAGE TITLE EFFECT
+// ==========================================
+
+const titles=[
+
+"❤️ Happy Birthday Ridhima",
+
+"💖 Forever Yours",
+
+"🌸 Our Beautiful Story",
+
+"🎂 Birthday Surprise"
+
+];
+
+let titleIndex=0;
+
+setInterval(()=>{
+
+document.title=titles[titleIndex];
+
+titleIndex++;
+
+if(titleIndex>=titles.length){
+
+titleIndex=0;
+
+}
+
+},2500);
+// ==========================================
+// GIFT BOX FINAL SURPRISE
+// ==========================================
+
+function finalSurprise() {
 
     if (typeof startFireworks === "function") {
+
         startFireworks();
+
     }
 
     startConfetti();
 
+    heartRain();
+
+    createRoseShower();
+
 }
 
-setTimeout(grandFinale, 500);
-
-// ======================================
+// ==========================================
 // HEART RAIN
-// ======================================
+// ==========================================
 
 function heartRain() {
 
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 150; i++) {
 
         const heart = document.createElement("div");
 
@@ -889,11 +964,13 @@ function heartRain() {
 
         heart.className = "heart-rain";
 
-        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.left = Math.random() * 100 + "vw";
 
-        heart.style.fontSize = (15 + Math.random() * 25) + "px";
+        heart.style.fontSize =
+            (15 + Math.random() * 20) + "px";
 
-        heart.style.animationDuration = (4 + Math.random() * 4) + "s";
+        heart.style.animationDuration =
+            (4 + Math.random() * 4) + "s";
 
         document.body.appendChild(heart);
 
@@ -907,13 +984,47 @@ function heartRain() {
 
 }
 
-// ======================================
-// IMAGE FADE EFFECT
-// ======================================
+// ==========================================
+// ROSE SHOWER
+// ==========================================
+
+function createRoseShower() {
+
+    for (let i = 0; i < 120; i++) {
+
+        const rose = document.createElement("div");
+
+        rose.innerHTML = "🌹";
+
+        rose.className = "heart-rain";
+
+        rose.style.left = Math.random() * 100 + "vw";
+
+        rose.style.fontSize =
+            (18 + Math.random() * 15) + "px";
+
+        rose.style.animationDuration =
+            (5 + Math.random() * 4) + "s";
+
+        document.body.appendChild(rose);
+
+        setTimeout(() => {
+
+            rose.remove();
+
+        }, 9000);
+
+    }
+
+}
+
+// ==========================================
+// IMAGE FADE
+// ==========================================
 
 const images = document.querySelectorAll("img");
 
-const imageObserver = new IntersectionObserver((entries) => {
+const imgObserver = new IntersectionObserver((entries) => {
 
     entries.forEach(entry => {
 
@@ -941,89 +1052,161 @@ images.forEach(img => {
 
     img.style.transition = ".8s";
 
-    imageObserver.observe(img);
+    imgObserver.observe(img);
 
 });
 
-// ======================================
-// BUTTON RIPPLE EFFECT
-// ======================================
+// ==========================================
+// RIPPLE EFFECT
+// ==========================================
 
-const buttons = document.querySelectorAll("button");
+document.querySelectorAll("button").forEach(btn => {
 
-buttons.forEach(btn => {
+    btn.addEventListener("click", function(e){
 
-    btn.addEventListener("click", function (e) {
+        const ripple=document.createElement("span");
 
-        const ripple = document.createElement("span");
+        ripple.className="ripple";
 
-        ripple.className = "ripple";
+        const rect=this.getBoundingClientRect();
 
-        const rect = this.getBoundingClientRect();
+        ripple.style.left=
+        (e.clientX-rect.left)+"px";
 
-        ripple.style.left = (e.clientX - rect.left) + "px";
-
-        ripple.style.top = (e.clientY - rect.top) + "px";
+        ripple.style.top=
+        (e.clientY-rect.top)+"px";
 
         this.appendChild(ripple);
 
-        setTimeout(() => {
+        setTimeout(()=>{
 
             ripple.remove();
 
-        }, 600);
+        },600);
 
     });
 
 });
 
-// ======================================
-// RANDOM BACKGROUND GLOW
-// ======================================
+// ==========================================
+// FINAL BUTTON
+// ==========================================
 
-setInterval(() => {
+if(surpriseBtn){
 
-    document.body.style.background =
-        `radial-gradient(circle at ${Math.random()*100}% ${Math.random()*100}%,
-        rgba(255,45,117,.12),
-        #09060d 45%)`;
+surpriseBtn.addEventListener("click",()=>{
 
-}, 8000);
+finalSurprise();
 
-// ======================================
-// BIRTHDAY MESSAGE
-// ======================================
+setTimeout(()=>{
 
-window.addEventListener("load", () => {
+const finalCard=document.createElement("div");
 
-    setTimeout(() => {
+finalCard.style.position="fixed";
+finalCard.style.inset="0";
+finalCard.style.background="rgba(0,0,0,.95)";
+finalCard.style.display="flex";
+finalCard.style.flexDirection="column";
+finalCard.style.justifyContent="center";
+finalCard.style.alignItems="center";
+finalCard.style.zIndex="999999";
+finalCard.style.textAlign="center";
+finalCard.style.padding="30px";
 
-        console.log("❤️ Happy Birthday Ridhima ❤️");
+finalCard.innerHTML=`
 
-        console.log("Made with love by Avshesh.");
+<h1 style="
+font-family:Great Vibes;
+font-size:80px;
+color:#ff77af;
+margin-bottom:20px;
+">
+Happy Birthday ❤️
+</h1>
 
-    }, 3500);
+<h2 style="
+font-size:45px;
+margin-bottom:25px;
+">
+Ridhima
+</h2>
+
+<p style="
+max-width:750px;
+font-size:22px;
+line-height:2;
+color:white;
+">
+
+No matter what happens...
+
+You'll always have
+a special place
+in my heart.
+
+Thank you for every smile.
+
+Thank you for every memory.
+
+Happy Birthday ❤️
+
+</p>
+
+<h2 style="
+margin-top:50px;
+font-family:Great Vibes;
+font-size:55px;
+color:#ffbdd9;
+">
+
+Forever Yours,
+
+</h2>
+
+<h1 style="
+font-family:Great Vibes;
+font-size:70px;
+color:#ff5da2;
+">
+
+Avshesh ❤️
+
+</h1>
+
+`;
+
+document.body.appendChild(finalCard);
+
+},2500);
 
 });
 
-// ======================================
+}
+
+// ==========================================
 // PERFORMANCE
-// ======================================
+// ==========================================
 
-window.addEventListener("resize", () => {
+window.addEventListener("resize",()=>{
 
-    if (canvas && ctx) {
+if(canvas){
 
-        canvas.width = window.innerWidth;
+canvas.width=window.innerWidth;
 
-        canvas.height = window.innerHeight;
+canvas.height=window.innerHeight;
 
-    }
+}
 
 });
 
-// ======================================
-// END
-// ======================================
+// ==========================================
+// WEBSITE READY
+// ==========================================
 
-console.log("❤️ Birthday Website Loaded Successfully ❤️");
+console.clear();
+
+console.log("%c❤️ Website Loaded Successfully ❤️",
+"font-size:22px;color:#ff2d75;font-weight:bold");
+
+console.log("%cMade with ❤️ by Avshesh",
+"font-size:18px;color:#ffffff");
